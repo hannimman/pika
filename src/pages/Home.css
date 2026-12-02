@@ -1,21 +1,27 @@
+/* 한 화면(스크롤 없음): 위 줄 = 작은 히어로, 가운데 = 도구 카드 한 줄, 나머지 높이 = Claude Office 데모 */
 .home {
-  min-height: 100%;
+  height: 100%;
   box-sizing: border-box;
-  padding: clamp(24px, 6vw, 88px) clamp(20px, 6vw, 96px);
-  display: flex;
-  flex-direction: column;
-  gap: clamp(32px, 6vh, 72px);
+  padding: 20px clamp(16px, 2.4vw, 32px);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 16px;
+  overflow: hidden;
   /* soft matcha wash behind everything, adapts with the theme's green token */
   background:
     radial-gradient(120% 80% at 15% 0%, color-mix(in oklab, var(--color-text-green) 14%, transparent), transparent 60%);
 }
 
 .home-hero {
-  max-width: 20ch;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 20px;
 }
 
 .home-eyebrow {
-  margin: 0 0 18px;
+  flex-basis: 100%;
+  margin: 0 0 6px;
   font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, monospace;
   font-size: 0.72rem;
   letter-spacing: 0.28em;
@@ -24,9 +30,12 @@
 }
 
 .home-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12em;
   margin: 0;
-  font-size: clamp(3rem, 12vw, 8rem);
-  line-height: 0.92;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1;
   font-weight: 800;
   letter-spacing: -0.04em;
   color: var(--color-text-primary);
@@ -34,9 +43,8 @@
 
 .home-bolt {
   display: block;
-  width: 0.62em;
-  height: 0.62em;
-  margin-top: 0.05em;
+  width: 0.7em;
+  height: 0.7em;
   color: var(--color-text-green);
   filter: drop-shadow(0 0 22px color-mix(in oklab, var(--color-text-green) 60%, transparent));
   animation: bolt-pulse 2.4s ease-in-out infinite;
@@ -48,29 +56,44 @@
 }
 
 .home-tagline {
-  margin: 24px 0 0;
-  max-width: 34ch;
-  font-size: clamp(1rem, 2.4vw, 1.35rem);
+  margin: 0;
+  font-size: 1rem;
   line-height: 1.5;
   color: var(--color-text-secondary);
 }
 
 .home-tools {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
-  max-width: 960px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.home-office {
+  min-height: 0;
+}
+.home-office iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* 좁은 화면은 한 화면에 다 못 넣으니 스크롤을 허용한다 */
+@media (max-width: 720px) {
+  .home { height: auto; min-height: 100%; overflow: visible; grid-template-rows: none; }
+  .home-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-office { height: 85vh; }
 }
 
 .tool {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
 }
 
 .tool-emoji {
-  font-size: 2rem;
+  font-size: 1.5rem;
   line-height: 1;
 }
 
@@ -90,29 +113,20 @@
 
 .tool-title {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--color-text-primary);
 }
 
 .tool-desc {
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 0.86rem;
   color: var(--color-text-secondary);
 }
 
-.tool-arrow {
-  font-size: 1.2rem;
-  color: var(--color-text-secondary);
-  transition: transform 0.2s ease;
-}
-
-.tool:hover .tool-arrow {
-  transform: translateX(4px);
-  color: var(--color-text-green);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .home-bolt { animation: none; }
-  .tool-arrow { transition: none; }
 }

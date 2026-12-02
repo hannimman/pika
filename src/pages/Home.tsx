@@ -28,7 +28,7 @@ export default function Home() {
 
       <section className="home-tools">
         {TOOLS.map((t) => (
-          <ClickableCard key={t.to} label={t.title} onClick={() => navigate(t.to)} padding={5}>
+          <ClickableCard key={t.to} label={t.title} onClick={() => navigate(t.to)} padding={3}>
             <div className="tool">
               <span className="tool-emoji" aria-hidden="true">{t.emoji}</span>
               <div className="tool-body">
@@ -36,10 +36,14 @@ export default function Home() {
                 <h2 className="tool-title">{t.title}</h2>
                 <p className="tool-desc">{t.desc}</p>
               </div>
-              <span className="tool-arrow" aria-hidden="true">→</span>
             </div>
           </ClickableCard>
         ))}
+      </section>
+
+      {/* Claude Office 데모: 전역 스크립트 수천 줄짜리 단독 페이지라 iframe 으로 격리 (public/office/index.html) */}
+      <section className="home-office" aria-label="Claude Office 데모">
+        <iframe src={`${import.meta.env.BASE_URL}office/index.html`} title="Claude Office 데모 — 픽셀 사무실" />
       </section>
     </div>
   )
