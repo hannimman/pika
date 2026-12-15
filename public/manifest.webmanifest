@@ -1,0 +1,20 @@
+{
+  "name": "무뇽이×피클 채팅방",
+  "short_name": "채팅방",
+  "description": "무뇽이와 피클의 채팅방",
+  "lang": "ko",
+  "start_url": "/pika/#/chat",
+  "scope": "/pika/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14131c",
+  "theme_color": "#14131c",
+  "icons": [
+    {
+      "src": "/pika/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
