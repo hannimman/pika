@@ -242,7 +242,7 @@ export default function Chat() {
       } catch (e) {
         if (cancelled) return
         if ((e as { status?: number }).status === 401) { logout(); return }
-        setError('대화를 불러오지 못했어요. 잠시 뒤 자동으로 다시 시도해요.')
+        const st=(e as {status?:number}).status; setError(st===403||st===404 ? `토큰 권한이 부족해요 (${st}). 토큰에 muse-pickle-chat 저장소와 Issues 읽기/쓰기가 있는지 확인해주세요.` : `대화를 불러오지 못했어요${st?` (${st})`:''}. 잠시 뒤 자동으로 다시 시도해요.`)
         setLoaded(true)
       }
     })()
