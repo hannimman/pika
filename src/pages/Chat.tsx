@@ -3,9 +3,12 @@ import './Chat.css'
 
 // 무뇽이×피클 채팅방 — 백엔드는 비공개 GitHub 저장소 이슈 #1 댓글.
 // 토큰은 이 브라우저의 localStorage에만 저장되고 코드에는 들어가지 않는다.
-const API = 'https://api.github.com/repos/hannimman/muse-pickle-chat/issues/1/comments'
+const ISSUE_API = 'https://api.github.com/repos/hannimman/muse-pickle-chat/issues/1'
+const API = `${ISSUE_API}/comments`
 const TOKEN_KEY = 'munyong-pickle-chat-token'
 const POLL_MS = 10_000
+const PAGE_SIZE = 100
+const INITIAL_COUNT = 200
 
 type Author = 'munyong' | 'pickle' | 'hyungnim' | 'unknown'
 
@@ -60,23 +63,51 @@ async function ghFetch(token: string, init?: RequestInit): Promise<Response> {
   })
 }
 
-// 전체 댓글을 페이지네이션으로 가져온다 (최초 로드용).
-async function fetchAll(token: string): Promise<GhComment[]> {
-  const all: GhComment[] = []
-  for (let page = 1; ; page++) {
-    const res = await fetch(`${API}?per_page=100&page=${page}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
-      },
-    })
-    if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status })
-    const batch = (await res.json()) as GhComment[]
-    all.push(...batch)
-    if (batch.length < 100) break
+function authHeaders(token: string): HeadersInit {
+  return {
+    Authorization: `Bearer ${token}`,
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
   }
-  return all
+}
+
+async function fetchPage(token: string, page: number): Promise<GhComment[]> {
+  const res = await fetch(`${API}?per_page=${PAGE_SIZE}&page=${page}`, { headers: authHeaders(token) })
+  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status })
+  return (await res.json()) as GhComment[]
+}
+
+interface RecentResult {
+  /** 화면에 바로 보여줄 최근 댓글 (오래된 순) */
+  shown: GhComment[]
+  /** 이미 받아왔지만 아직 안 보여준, shown보다 오래된 댓글 (오래된 순) */
+  buffer: GhComment[]
+  /** buffer/shown이 시작되는 페이지 번호. 이보다 앞 페이지가 더 있으면 이전 글 로드 대상 */
+  oldestPage: number
+}
+
+// 최근 INITIAL_COUNT개만 가져온다. 댓글은 오래된 순으로 오므로
+// 이슈의 총 댓글 수로 마지막 페이지를 구해 뒤에서부터 필요한 만큼만 읽는다.
+async function fetchRecent(token: string): Promise<RecentResult> {
+  const res = await fetch(ISSUE_API, { headers: authHeaders(token) })
+  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status })
+  const issue = (await res.json()) as { comments?: number }
+  const total = issue.comments ?? 0
+  if (total === 0) return { shown: [], buffer: [], oldestPage: 1 }
+
+  const lastPage = Math.ceil(total / PAGE_SIZE)
+  const pages: GhComment[][] = []
+  let fetched = 0
+  let page = lastPage
+  for (; page >= 1 && fetched < INITIAL_COUNT; page--) {
+    const batch = await fetchPage(token, page)
+    pages.unshift(batch)
+    fetched += batch.length
+    if (batch.length === 0) break
+  }
+  const all = pages.flat()
+  const shown = all.slice(-INITIAL_COUNT)
+  return { shown, buffer: all.slice(0, all.length - shown.length), oldestPage: page + 1 }
 }
 
 const MessageItem = memo(function MessageItem({ msg }: { msg: ChatMessage }) {
@@ -177,9 +208,17 @@ export default function Chat() {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [error, setError] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)
+  const [loadingOlder, setLoadingOlder] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const stickRef = useRef(true)
   const lastIdRef = useRef(0)
+  const firstIdRef = useRef(0)
+  // 이전 글 로딩 상태: 이미 받아둔 오래된 댓글 버퍼와 다음에 읽을 페이지
+  const olderBufferRef = useRef<GhComment[]>([])
+  const oldestPageRef = useRef(1)
+  const loadingOlderRef = useRef(false)
+  // 이전 글을 앞에 붙인 뒤 스크롤 위치를 복원하기 위한 기록
+  const prependRef = useRef<{ prevHeight: number; prevTop: number } | null>(null)
   const lastPollRef = useRef(Date.now() - 60 * 60 * 1000)
   const tokenRef = useRef(token)
   tokenRef.current = token
@@ -190,6 +229,10 @@ export default function Chat() {
     setMessages([])
     setLoaded(false)
     lastIdRef.current = 0
+    firstIdRef.current = 0
+    olderBufferRef.current = []
+    oldestPageRef.current = 1
+    prependRef.current = null
   }, [])
 
   const saveToken = useCallback((t: string) => {
@@ -233,10 +276,13 @@ export default function Chat() {
     let cancelled = false
     ;(async () => {
       try {
-        const all = await fetchAll(token)
+        const { shown, buffer, oldestPage } = await fetchRecent(token)
         if (cancelled) return
-        lastIdRef.current = all.length ? Math.max(...all.map((c) => c.id)) : 0
-        setMessages(all.map(parseComment))
+        lastIdRef.current = shown.length ? Math.max(...shown.map((c) => c.id)) : 0
+        firstIdRef.current = shown.length ? shown[0].id : 0
+        olderBufferRef.current = buffer
+        oldestPageRef.current = oldestPage
+        setMessages(shown.map(parseComment))
         setLoaded(true)
         setError(null)
       } catch (e) {
@@ -256,17 +302,63 @@ export default function Chat() {
     }
   }, [token, poll, logout])
 
-  // 하단에 붙어 있을 때만 새 메시지를 따라 스크롤한다.
+  // 이전 글을 앞에 붙였으면 보던 위치를 유지하고,
+  // 그 외에는 하단에 붙어 있을 때만 새 메시지를 따라 스크롤한다.
   useLayoutEffect(() => {
     const el = scrollRef.current
-    if (el && stickRef.current) el.scrollTop = el.scrollHeight
+    if (!el) return
+    if (prependRef.current) {
+      const { prevHeight, prevTop } = prependRef.current
+      prependRef.current = null
+      el.scrollTop = prevTop + (el.scrollHeight - prevHeight)
+    } else if (stickRef.current) {
+      el.scrollTop = el.scrollHeight
+    }
   }, [messages, loaded])
+
+  // 맨 위로 스크롤하면 이전 글 100개씩 더 불러와 앞에 붙인다.
+  const loadOlder = useCallback(async () => {
+    const t = tokenRef.current
+    if (!t || loadingOlderRef.current) return
+    if (olderBufferRef.current.length === 0 && oldestPageRef.current <= 1) return
+    loadingOlderRef.current = true
+    setLoadingOlder(true)
+    const el = scrollRef.current
+    if (el) prependRef.current = { prevHeight: el.scrollHeight, prevTop: el.scrollTop }
+    try {
+      let chunk: GhComment[]
+      if (olderBufferRef.current.length > 0) {
+        chunk = olderBufferRef.current.slice(-PAGE_SIZE)
+        olderBufferRef.current = olderBufferRef.current.slice(0, -chunk.length)
+      } else {
+        const page = oldestPageRef.current - 1
+        chunk = await fetchPage(t, page)
+        oldestPageRef.current = page
+      }
+      // 이미 화면에 있는 글과 겹치면 제외한다 (총개수 조회 후 새 글이 생긴 경우 등).
+      const fresh = chunk.filter((c) => c.id < firstIdRef.current)
+      if (fresh.length > 0) {
+        firstIdRef.current = fresh[0].id
+        setMessages((prev) => [...fresh.map(parseComment), ...prev])
+      } else {
+        prependRef.current = null
+      }
+    } catch (e) {
+      prependRef.current = null
+      if ((e as { status?: number }).status === 401) logout()
+      // 그 외 오류는 조용히 넘어간다. 다시 위로 스크롤하면 재시도된다.
+    } finally {
+      loadingOlderRef.current = false
+      setLoadingOlder(false)
+    }
+  }, [logout])
 
   const onScroll = useCallback(() => {
     const el = scrollRef.current
     if (!el) return
     stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80
-  }, [])
+    if (el.scrollTop < 200) void loadOlder()
+  }, [loadOlder])
 
   const send = useCallback(async (text: string): Promise<boolean> => {
     const t = tokenRef.current
@@ -297,6 +389,7 @@ export default function Chat() {
         <button type="button" className="chat-logout" onClick={logout}>토큰 지우기</button>
       </header>
       <div className="chat-scroll" ref={scrollRef} onScroll={onScroll} role="log" aria-label="채팅 메시지">
+        {loadingOlder && <p className="chat-status chat-status--older">이전 글 불러오는 중…</p>}
         {!loaded && <p className="chat-status">불러오는 중…</p>}
         {loaded && messages.length === 0 && <p className="chat-status">아직 대화가 없어요.</p>}
         {messages.map((m) => <MessageItem key={m.id} msg={m} />)}
