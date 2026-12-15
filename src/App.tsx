@@ -10,6 +10,7 @@ import Quote from './pages/Quote/QuotePage'
 import DQuery from './pages/DQuery/DQueryPage'
 import OraFormat from './pages/OraFormat/OraFormatPage'
 import QR from './pages/QR/QRPage'
+import Chat from './pages/Chat'
 import Folio from './pages/Folio/FolioPage'
 import { HomeIcon, QuoteIcon, BlocksIcon, DbIcon, CodeIcon, BookIcon } from './icons'
 
@@ -72,6 +73,7 @@ export default function App() {
           <Route key={n.path} path={n.path} element={n.el} />
         ))}
         <Route path="/qr" element={<QR />} />
+        <Route path="/chat" element={<Chat />} />
       </Routes>
     </AppShell>
   )

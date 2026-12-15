@@ -1,0 +1,274 @@
+/* 무뇽이×피클 채팅방 — 모바일 우선, 다크 테마.
+   Modern Web Guidance: dvh, safe-area-inset, 44px 터치 타깃, container query. */
+.chat-page {
+  --chat-bg: #14131c;
+  --chat-surface: #1e1c2b;
+  --chat-text: #eceaf4;
+  --chat-muted: #9b97ad;
+  --chat-munyong: #4b3a8f;
+  --chat-pickle: #1f5c46;
+  --chat-hyungnim: #7a5a12;
+  --chat-accent: #f5b81d;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 100dvh;
+  min-height: 0;
+  background: var(--chat-bg);
+  color: var(--chat-text);
+  container: chat / inline-size;
+}
+
+.chat-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: max(0.75rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px))
+    0.75rem max(1rem, env(safe-area-inset-left, 0px));
+  background: var(--chat-surface);
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.chat-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.chat-logout {
+  min-block-size: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--chat-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chat-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem max(1rem, env(safe-area-inset-right, 0px)) 1rem
+    max(1rem, env(safe-area-inset-left, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  scroll-padding-bottom: 1rem;
+}
+
+.chat-status {
+  color: var(--chat-muted);
+  text-align: center;
+  margin: 2rem 0;
+}
+
+.chat-row {
+  display: flex;
+}
+
+.chat-row--hyungnim {
+  justify-content: flex-end;
+}
+
+.chat-bubble-wrap {
+  max-width: min(78%, 34rem);
+  min-inline-size: 0;
+}
+
+@container chat (inline-size > 48rem) {
+  .chat-bubble-wrap {
+    max-width: 60%;
+  }
+}
+
+.chat-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin-bottom: 0.2rem;
+  font-size: 0.78rem;
+}
+
+.chat-row--hyungnim .chat-meta {
+  flex-direction: row-reverse;
+}
+
+.chat-name {
+  font-weight: 700;
+}
+
+.chat-row--munyong .chat-name { color: #b7a6ff; }
+.chat-row--pickle .chat-name { color: #6fe3b5; }
+.chat-row--hyungnim .chat-name { color: var(--chat-accent); }
+
+.chat-time {
+  color: var(--chat-muted);
+  font-size: 0.72rem;
+}
+
+.chat-bubble {
+  padding: 0.6rem 0.85rem;
+  border-radius: 1.1rem;
+  border-bottom-left-radius: 0.35rem;
+  background: var(--chat-surface);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+.chat-row--munyong .chat-bubble { background: var(--chat-munyong); }
+.chat-row--pickle .chat-bubble { background: var(--chat-pickle); }
+
+.chat-row--hyungnim .chat-bubble {
+  background: var(--chat-hyungnim);
+  border-bottom-left-radius: 1.1rem;
+  border-bottom-right-radius: 0.35rem;
+}
+
+.chat-error {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  color: #ffb4a2;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.chat-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  padding: 0.6rem max(0.75rem, env(safe-area-inset-right, 0px))
+    max(0.6rem, env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
+  background: var(--chat-surface);
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.chat-input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  max-block-size: 8rem;
+  field-sizing: content;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 1.35rem;
+  background: var(--chat-bg);
+  color: var(--chat-text);
+  font: inherit;
+  /* iOS Safari가 포커스 시 자동 줌하지 않도록 16px 이상 */
+  font-size: 16px;
+  line-height: 1.4;
+  resize: none;
+}
+
+.chat-input:focus-visible {
+  outline: 2px solid var(--chat-accent);
+  outline-offset: 1px;
+}
+
+.chat-send {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--chat-accent);
+  color: #241a00;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chat-send:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* 토큰 게이트 */
+.chat-gate {
+  height: 100%;
+  max-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.5rem max(1.5rem, env(safe-area-inset-right, 0px))
+    max(1.5rem, env(safe-area-inset-bottom, 0px)) max(1.5rem, env(safe-area-inset-left, 0px));
+  background: #14131c;
+  color: #eceaf4;
+  text-align: center;
+}
+
+.chat-gate-title {
+  margin: 0;
+  font-size: clamp(1.4rem, 1.1rem + 2vw, 2rem);
+  text-wrap: balance;
+}
+
+.chat-gate-desc {
+  margin: 0;
+  max-width: 26rem;
+  color: #9b97ad;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.chat-gate-form {
+  display: flex;
+  gap: 0.5rem;
+  width: min(26rem, 100%);
+}
+
+.chat-token-input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 0.8rem;
+  background: #1e1c2b;
+  color: #eceaf4;
+  font: inherit;
+  font-size: 16px;
+}
+
+.chat-token-input:focus-visible {
+  outline: 2px solid #f5b81d;
+  outline-offset: 1px;
+}
+
+.chat-gate-button {
+  min-block-size: 44px;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: #f5b81d;
+  color: #241a00;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chat-gate-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
