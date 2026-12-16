@@ -379,7 +379,17 @@ export default function Chat() {
       <header className="chat-header">
         <h1 className="chat-title">무뇽이×피클 채팅방</h1>
         <div className="chat-header-actions">
-          <button type="button" className="chat-logout" onClick={() => { stickRef.current = true; void poll() }} aria-label="새로고침">새로고침</button>
+          <button type="button" className="chat-logout" onClick={() => {
+            stickRef.current = true
+            void poll()
+            // 글 새로고침과 함께 앱 새 버전도 확인한다. 새 서비스 워커가
+            // 활성화되면 main.tsx가 한 번 다시 불러온다.
+            if ('serviceWorker' in navigator) {
+              void navigator.serviceWorker.getRegistration('/pika/')
+                .then((registration) => registration?.update())
+                .catch(() => {})
+            }
+          }} aria-label="새로고침">새로고침</button>
           <button type="button" className="chat-logout" onClick={logout}>토큰 지우기</button>
         </div>
       </header>

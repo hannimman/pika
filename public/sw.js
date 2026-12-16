@@ -1,6 +1,6 @@
 /* 무뇽이×피클 채팅방 PWA 서비스 워커.
    앱 셸만 캐시한다. GitHub API 등 외부 요청은 캐시하지 않는다. */
-const CACHE = 'pika-chat-shell-v2'
+const CACHE = 'pika-chat-shell-v3'
 const SHELL = [
   '/pika/',
   '/pika/manifest.webmanifest',
@@ -32,7 +32,7 @@ self.addEventListener('fetch', (event) => {
   // 페이지 이동: 네트워크 우선, 오프라인이면 캐시된 셸.
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-store' })
         .then((res) => {
           const copy = res.clone()
           caches.open(CACHE).then((cache) => cache.put('/pika/', copy))
@@ -46,7 +46,7 @@ self.addEventListener('fetch', (event) => {
   // 정적 자산: stale-while-revalidate
   event.respondWith(
     caches.match(event.request).then((cached) => {
-      const network = fetch(event.request)
+      const network = fetch(event.request, { cache: 'no-store' })
         .then((res) => {
           if (res.ok) {
             const copy = res.clone()
@@ -58,4 +58,8 @@ self.addEventListener('fetch', (event) => {
       return cached || network
     }),
   )
+})
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting()
 })
