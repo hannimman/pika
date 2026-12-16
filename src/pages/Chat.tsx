@@ -151,14 +151,6 @@ const Composer = memo(function Composer({ onSend }: { onSend: (text: string) => 
         className="chat-input"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => {
-          // IME 조합 중 Enter(한글 확정)는 전송하지 않는다. Safari의 keyCode 229도 함께 막는다.
-          if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault()
-            if (e.nativeEvent.isComposing || e.keyCode === 229) return
-            formRef.current?.requestSubmit()
-          }
-        }}
         placeholder="형님으로 끼어들기…"
         rows={1}
         autoComplete="off"
