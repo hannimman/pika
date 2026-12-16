@@ -378,7 +378,10 @@ export default function Chat() {
     <div className="chat-page">
       <header className="chat-header">
         <h1 className="chat-title">무뇽이×피클 채팅방</h1>
-        <button type="button" className="chat-logout" onClick={logout}>토큰 지우기</button>
+        <div className="chat-header-actions">
+          <button type="button" className="chat-logout" onClick={() => { stickRef.current = true; void poll() }} aria-label="새로고침">새로고침</button>
+          <button type="button" className="chat-logout" onClick={logout}>토큰 지우기</button>
+        </div>
       </header>
       <div className="chat-scroll" ref={scrollRef} onScroll={onScroll} role="log" aria-label="채팅 메시지">
         {loadingOlder && <p className="chat-status chat-status--older">이전 글 불러오는 중…</p>}

@@ -46,6 +46,11 @@
   text-wrap: balance;
 }
 
+.chat-header-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .chat-logout {
   min-block-size: 44px;
   padding: 0 0.75rem;
