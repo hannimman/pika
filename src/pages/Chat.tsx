@@ -27,7 +27,7 @@ interface GhComment {
   user?: { login?: string }
 }
 
-const HEADER_RE = /^\s*(?:\*\*)?\[(무뇽이|피클|형님|Lee)\](?:\*\*)?[ \t]*\n?/
+const HEADER_RE = /^\s*(?:\*\*)?\[(무뇽이|피클|팅트|형님|Lee)\](?:\*\*)?[ \t]*\n?/
 
 function parseComment(c: GhComment): ChatMessage {
   let body = (c.body ?? '').replace(/<!--[\s\S]*?-->/g, '').trim()
