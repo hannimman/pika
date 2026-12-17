@@ -1,6 +1,6 @@
 /* 무뇽이×피클 채팅방 PWA 서비스 워커.
    앱 셸만 캐시한다. GitHub API 등 외부 요청은 캐시하지 않는다. */
-const CACHE = 'pika-chat-shell-v3'
+const CACHE = 'pika-chat-shell-v4'
 const SHELL = [
   '/pika/',
   '/pika/manifest.webmanifest',
