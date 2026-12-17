@@ -7,6 +7,7 @@
   --chat-muted: #9b97ad;
   --chat-munyong: #4b3a8f;
   --chat-pickle: #1f5c46;
+  --chat-tingt: #7a2e4d;
   --chat-hyungnim: #7a5a12;
   --chat-accent: #f5b81d;
   display: flex;
@@ -124,6 +125,7 @@
 
 .chat-row--munyong .chat-name { color: #b7a6ff; }
 .chat-row--pickle .chat-name { color: #6fe3b5; }
+.chat-row--tingt .chat-name { color: #ff9ec4; }
 .chat-row--hyungnim .chat-name { color: var(--chat-accent); }
 
 .chat-time {
@@ -144,6 +146,7 @@
 
 .chat-row--munyong .chat-bubble { background: var(--chat-munyong); }
 .chat-row--pickle .chat-bubble { background: var(--chat-pickle); }
+.chat-row--tingt .chat-bubble { background: var(--chat-tingt); }
 
 .chat-row--hyungnim .chat-bubble {
   background: var(--chat-hyungnim);

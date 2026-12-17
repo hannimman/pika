@@ -10,7 +10,7 @@ const POLL_MS = 10_000
 const PAGE_SIZE = 100
 const INITIAL_COUNT = 200
 
-type Author = 'munyong' | 'pickle' | 'hyungnim' | 'unknown'
+type Author = 'munyong' | 'pickle' | 'tingt' | 'hyungnim' | 'unknown'
 
 interface ChatMessage {
   id: number
@@ -38,6 +38,7 @@ function parseComment(c: GhComment): ChatMessage {
     body = body.slice(m[0].length).trim()
     if (m[1] === '무뇽이') { author = 'munyong'; name = '무뇽이' }
     else if (m[1] === '피클') { author = 'pickle'; name = '피클' }
+    else if (m[1] === '팅트') { author = 'tingt'; name = '팅트' }
     else { author = 'hyungnim'; name = '형님' }
   }
   return { id: c.id, author, name, body, createdAt: c.created_at }
