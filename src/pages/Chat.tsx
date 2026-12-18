@@ -246,7 +246,7 @@ export default function Chat() {
     if (!t || document.hidden) return
     try {
       // since로 최근 것만 받고 id로 한 번 더 거른다.
-      const since = new Date(lastPollRef.current).toISOString()
+      const since = new Date(lastPollRef.current - 5*60*1000).toISOString()
       lastPollRef.current = Date.now() - 60 * 1000
       const res = await fetch(`${API}?per_page=100&since=${encodeURIComponent(since)}`, {
         headers: {
